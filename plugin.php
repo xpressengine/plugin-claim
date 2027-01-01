@@ -65,27 +65,18 @@ class Plugin extends AbstractPlugin
      */
     public function checkUpdated($installedVersion = NULL)
     {
-        if (version_compare($installedVersion, '0.9.1', '<=')) {
-            $toggleMenuId = 'module/board@board';
-            $activated = XeToggleMenu::getActivated($toggleMenuId);
-            $itemId = 'module/board@board/toggleMenu/claim@boardClaimItem';
-            if (isset($activated[$itemId]) === false) {
-                return false;
-            }
-
-            $toggleMenuId = 'comment';
-            $activated = XeToggleMenu::getActivated($toggleMenuId);
-            $itemId = 'comment/toggleMenu/claim@commentClaimItem';
-            if (isset($activated[$itemId]) === false) {
-                return false;
-            }
-        }
-
-        return true;
+        return version_compare((string) $installedVersion, '1.0.8', '>=');
     }
 
     public function update($installedVersion = null)
     {
+        if (!$this->checkUpdated($installedVersion)) {
+            Schema::table('claim_logs', function (Blueprint $table) {
+                // Do not let legacy MySQL servers assign ON UPDATE to the first timestamp.
+                $table->timestamp('created_at')->nullable()->change();
+                $table->timestamp('updated_at')->nullable()->change();
+            });
+        }
         $this->putLang();
         $this->setToggleMenuConfig();
     }
@@ -134,8 +125,7 @@ class Plugin extends AbstractPlugin
                 $table->string('user_id', 36);
                 $table->string('ipaddress', 16);
                 $table->string('message', 255);
-                $table->timestamp('created_at');
-                $table->timestamp('updated_at');
+                $table->timestamps();
 
                 $table->index(['target_id', 'user_id']);
                 $table->index(['target_id', 'claim_type']);
@@ -176,15 +166,6 @@ class Plugin extends AbstractPlugin
                 ]
             );
             Route::post('delete', ['as' => 'manage.claim.claim.delete', 'uses' => 'ManagerController@delete']);
-            Route::get('config', ['as' => 'manage.claim.claim.config', 'uses' => 'ManagerController@config']);
-            Route::get(
-                'config/edit',
-                ['as' => 'manage.claim.claim.config.edit', 'uses' => 'ManagerController@configEdit']
-            );
-            Route::post(
-                'config/update',
-                ['as' => 'manage.claim.claim.config.update', 'uses' => 'ManagerController@configUpdate']
-            );
         }, ['namespace' => 'Xpressengine\Plugins\Claim\Controllers']);
     }
 
