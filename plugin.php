@@ -176,15 +176,6 @@ class Plugin extends AbstractPlugin
                 ]
             );
             Route::post('delete', ['as' => 'manage.claim.claim.delete', 'uses' => 'ManagerController@delete']);
-            Route::get('config', ['as' => 'manage.claim.claim.config', 'uses' => 'ManagerController@config']);
-            Route::get(
-                'config/edit',
-                ['as' => 'manage.claim.claim.config.edit', 'uses' => 'ManagerController@configEdit']
-            );
-            Route::post(
-                'config/update',
-                ['as' => 'manage.claim.claim.config.update', 'uses' => 'ManagerController@configUpdate']
-            );
         }, ['namespace' => 'Xpressengine\Plugins\Claim\Controllers']);
     }
 
