@@ -92,7 +92,7 @@ class Handler
      */
     public function remove($id)
     {
-        ClaimLog::find($id)->delete();
+        ClaimLog::findOrFail($id)->delete();
     }
 
     /**

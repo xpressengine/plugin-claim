@@ -51,6 +51,7 @@ class ManagerController extends Controller
      */
     public function __construct()
     {
+        $this->handler = app('xe.claim.handler');
         XePresenter::setSettingsSkinTargetId('claim');
     }
 
@@ -79,9 +80,8 @@ class ManagerController extends Controller
      */
     public function delete()
     {
-        $id = Request::get('id');
-
-        $this->handler->remove($id);
+        $input = Request::validate(['id' => 'required|integer|min:1']);
+        $this->handler->remove($input['id']);
 
         return XePresenter::makeApi([]);
     }
