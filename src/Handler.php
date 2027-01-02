@@ -133,6 +133,7 @@ class Handler
             'message' => '',
         ]);
     }
+
     /**
      * 신고 여부
      *
