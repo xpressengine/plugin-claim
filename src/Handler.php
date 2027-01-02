@@ -129,7 +129,8 @@ class Handler
             'short_cut' => $shortCut,
             'target_id' => $targetId,
             'user_id' => $author->getId(),
-            'ipaddress' => $_SERVER['REMOTE_ADDR'],
+            'ipaddress' => request()->server('REMOTE_ADDR'),
+            'message' => '',
         ]);
     }
 
